@@ -215,6 +215,7 @@ static int bcmgenet_rx(const struct device *dev)
 	if (!(dma_flags & GENET_DMA_SOP) && data->rx_pkt == NULL) {
 		LOG_WRN("Stale Rx descriptor at index: %u (flags=0x%x len=%u), skipping",
 			data->rx_idx, dma_flags, frag->len);
+		net_buf_unref(frag);
 		goto done;
 	}
 
@@ -228,6 +229,7 @@ static int bcmgenet_rx(const struct device *dev)
 		data->rx_pkt = net_pkt_rx_alloc_on_iface(data->iface, K_NO_WAIT);
 		if (data->rx_pkt == NULL) {
 			LOG_ERR("Failed to allocate pkt");
+			net_buf_unref(frag);
 			ret = -ENOMEM;
 			goto done;
 		}
